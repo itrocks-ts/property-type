@@ -98,6 +98,12 @@ Parses a declaration TypeScript file and extracts property types from the define
 
 ## Types
 
+### Binary
+
+`Binary` is a TypeScript alias for a string whose characters represent bytes from 0 to 255. The runtime export
+with the same name lets property reflection identify the alias as a primitive distinct from text. Import the
+alias with `import type { Binary } from '@itrocks/property-type'` when declaring a binary property.
+
 ### Type
 
 ```ts

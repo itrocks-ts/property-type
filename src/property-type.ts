@@ -5,11 +5,15 @@ import { dirname }                from 'node:path'
 import { normalize }              from 'node:path'
 import { resolve }                from 'node:path'
 
-export type Canonical = BigInt | Boolean | Number | Object | String | Symbol | undefined
+export type Binary    = string
+export type Canonical = BigInt | typeof Binary | Boolean | Number | Object | String | Symbol | undefined
 
 type LiteralValue = boolean | number | null | string | undefined
 
 type Type<T extends object = object> = new (...args: unknown[]) => T
+
+// Declaration files refer to the alias. Reflection resolves its matching runtime token.
+export const Binary = class Binary {}
 
 export class PropertyType
 {
@@ -172,7 +176,9 @@ function nodeToTypeType(
 		return nodeToType(alias, typeImports, typeAliases)
 	}
 
-	return new TypeType(strToType(name, typeImports), args)
+	const type = strToType(name, typeImports)
+
+	return (type === Binary) ? new CanonicalType(Binary) : new TypeType(type, args)
 }
 
 export function propertyTypesFromFile<T extends object = object>(file: string): PropertyTypes<T>

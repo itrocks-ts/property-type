@@ -225,9 +225,12 @@ export function propertyTypesFromFile<T extends object = object>(file: string, c
 		for (const member of declaration.members) {
 			if ((member.kind !== 'property') || !member.type || (member.name === undefined)) continue
 			if (
-				(member.accessor === 'set') && declaration.members.some(other =>
-					(other.kind === 'property') && (other.accessor === 'get')
-					&& (other.name === member.name) && other.type
+				(member.accessor === 'set')
+				&& declaration.members.some(other =>
+					(other.kind === 'property')
+					&& (other.accessor === 'get')
+					&& (other.name === member.name)
+					&& other.type
 				)
 			) {
 				continue

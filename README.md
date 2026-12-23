@@ -69,8 +69,6 @@ It supports both primitive and complex types, including collections, and allows 
 
 In the current version:
 - it works only with `.js` files that have a corresponding `.d.ts` TypeScript declaration file in the same location,
-- it supports scripts containing a **single class** only,
-  aligning with the recommended architecture for [it.rocks](https://it.rocks) domain-driven apps,
 - it handles relatively **simple type** expressions, with limited support for complex generics, unions, or intersections,
 - the `.d.ts` file is parsed each time the function is called, which can be slightly slow;
   it is up to you to implement **caching** if needed.
@@ -86,12 +84,22 @@ and additionally handles **caching** and **inheritance**.
 ### propertyTypesFromFile
 
 ```ts
-function propertyTypesFromFile<T extends object = object>(file: string): PropertyTypes<T>
+function propertyTypesFromFile<T extends object = object>(file: string, className?: string): PropertyTypes<T>
 ```
-Parses a declaration TypeScript file and extracts property types from the defined class.
+
+Parses a TypeScript declaration file and extracts property types from exported classes.
 
 **Parameters:**
+
 - `file`: Absolute path to the `.js` file. The `.d.ts` file must be in the same directory.
+- `className`: Optional declaration name of the class to inspect, including a named default-exported class.
+  When omitted, properties from all exported classes are combined in declaration order.
+  A class name absent from the file returns an empty mapping.
+
+References between exported classes in the same file resolve independently of declaration order.
+
+For accessor pairs, the annotated getter return type takes precedence over the setter parameter type,
+regardless of their declaration order. Setter-only properties use their parameter type.
 
 **Returns:**
 `PropertyTypes<T>`: A mapping of property names to their types.

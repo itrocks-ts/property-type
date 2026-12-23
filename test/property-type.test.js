@@ -98,3 +98,32 @@ test('type predicates accept an omitted expected value', () =>
 	assert.equal(isType(types.birthDay), true)
 	assert.equal(isLiteral(types.literal), true)
 })
+
+test('omitting the class name retains the combined exported property types', () =>
+{
+	const combined = propertyTypesFromFile(fixtureFile)
+	assert.ok(isCanonical(combined.shared, Number))
+	assert.ok(isCanonical(combined.own, Boolean))
+	assert.ok(isType(combined.source, require('./property-type.fixture.js').Something))
+})
+
+test('selects one class without leaking sibling properties or losing local reference types', () =>
+{
+	const { default: DefaultThing, Related, Something } = require('./property-type.fixture.js')
+
+	const first = propertyTypesFromFile(fixtureFile, 'Something')
+	assert.ok(isCanonical(first.shared, String))
+	assert.ok(isType(first.localLater, Related))
+	assert.equal(Object.hasOwn(first, 'own'), false)
+
+	const second = propertyTypesFromFile(fixtureFile, 'Related')
+	assert.deepEqual(Object.keys(second).sort(), ['earlier', 'own', 'shared', 'withDefault'])
+	assert.ok(isCanonical(second.shared, Number))
+	assert.ok(isType(second.earlier, Something))
+	assert.ok(isType(second.withDefault, DefaultThing))
+
+	const defaultTypes = propertyTypesFromFile(fixtureFile, 'DefaultThing')
+	assert.deepEqual(Object.keys(defaultTypes), ['source'])
+	assert.ok(isType(defaultTypes.source, Something))
+	assert.deepEqual(propertyTypesFromFile(fixtureFile, 'Missing'), {})
+})

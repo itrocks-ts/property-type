@@ -181,7 +181,7 @@ function nodeToTypeType(
 	return (type === Binary) ? new CanonicalType(Binary) : new TypeType(type, args)
 }
 
-export function propertyTypesFromFile<T extends object = object>(file: string): PropertyTypes<T>
+export function propertyTypesFromFile<T extends object = object>(file: string, className?: string): PropertyTypes<T>
 {
 	const runtimeFile     = resolve(file)
 	const declarationFile = runtimeFile.substring(0, runtimeFile.lastIndexOf('.')) + '.d.ts'
@@ -211,15 +211,30 @@ export function propertyTypesFromFile<T extends object = object>(file: string): 
 		if ((declaration.kind === 'type-alias') && declaration.exported) {
 			typeAliases[declaration.name] = declaration.type
 		}
-		if ((declaration.kind === 'class') && declaration.name && declaration.exported) {
-			const className        = declaration.name
-			typeImports[className] = { import: runtimeFile, name: className }
-			for (const member of declaration.members) {
-				if ((member.kind !== 'property') || !member.type || (member.name === undefined)) continue
-				const type    = nodeToType(member.type, typeImports, typeAliases)
-				type.optional = member.optional
-				propertyTypes[member.name as keyof T] = type
+		if ((declaration.kind !== 'class') || !declaration.name || !declaration.exported) continue
+		typeImports[declaration.name] = {
+			import: runtimeFile,
+			name:   declaration.isDefault
+				? 'default'
+				: declaration.name
+		}
+	}
+	for (const declaration of module.declarations) {
+		if ((declaration.kind !== 'class') || !declaration.name || !declaration.exported) continue
+		if ((className !== undefined) && (declaration.name !== className)) continue
+		for (const member of declaration.members) {
+			if ((member.kind !== 'property') || !member.type || (member.name === undefined)) continue
+			if (
+				(member.accessor === 'set') && declaration.members.some(other =>
+					(other.kind === 'property') && (other.accessor === 'get')
+					&& (other.name === member.name) && other.type
+				)
+			) {
+				continue
 			}
+			const type    = nodeToType(member.type, typeImports, typeAliases)
+			type.optional = member.optional
+			propertyTypes[member.name as keyof T] = type
 		}
 	}
 	return propertyTypes

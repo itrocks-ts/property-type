@@ -5,6 +5,7 @@ export type Status = 'draft' | 'published'
 
 export declare class Something
 {
+
 	name: string
 	age: number
 	birthDay: Date
@@ -20,5 +21,27 @@ export declare class Something
 	metadata: Record<string, number>
 	combined: CustomClass & object
 	unknown: { nested: string }
+
+	localLater: Related
+	shared:     string
+
 	method(): void
+
+}
+
+export declare class Related
+{
+
+	earlier:     Something
+	own:         boolean
+	shared:      number
+	withDefault: DefaultThing
+
+}
+
+export default class DefaultThing
+{
+
+	source: Something
+
 }
